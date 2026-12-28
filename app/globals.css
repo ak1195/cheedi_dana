@@ -1,0 +1,86 @@
+@import "tailwindcss";
+
+/* Always black, with two pastels: mint for actions, peach for ratings. */
+:root {
+  color-scheme: dark;
+  --bg: #000000;
+  --surface: #161616;
+  --sunk: #2a2a2a;
+  --ink: #f5f5f5;
+  --muted: #b3b3b3;
+  --line: #333333;
+  --accent: #b5ead0;
+  --on-accent: #000000;
+  --accent-soft: #22332a;
+  --grain: #ffd3ac;
+  --grain-soft: #2a2a2a;
+  --bad: #ffa8a1;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-sunk: var(--sunk);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-grain: var(--grain);
+  --color-grain-soft: var(--grain-soft);
+  --color-bad: var(--bad);
+  --font-sans: var(--font-mukta), system-ui, sans-serif;
+  --font-display: var(--font-baloo), var(--font-mukta), system-ui, sans-serif;
+}
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 17px;
+    line-height: 1.45;
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+  h1, h2, h3 { font-family: var(--font-display); font-weight: 600; line-height: 1.15; text-wrap: balance; }
+  h1 { font-size: 1.75rem; }
+  h2 { font-size: 1.25rem; }
+  button, summary { cursor: pointer; touch-action: manipulation; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  input[type="text"], input[type="date"], select, textarea {
+    width: 100%;
+    min-width: 0;
+    min-height: 48px;
+    padding: 8px 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 17px; /* 16px or more stops iOS zooming in on focus */
+  }
+  input::placeholder, textarea::placeholder { color: var(--muted); opacity: 0.8; }
+  textarea { field-sizing: content; min-height: 84px; }
+  summary { list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+}
+
+@layer components {
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 48px; padding: 8px 18px; border-radius: 12px;
+    font-weight: 600; background: var(--sunk); color: var(--ink); text-align: center;
+  }
+  .btn:active { filter: brightness(0.94); }
+  .btn:disabled { opacity: 0.45; }
+  .btn-main { background: var(--accent); color: var(--on-accent); }
+  .btn-text { background: transparent; color: var(--accent); padding-inline: 8px; }
+  .btn-bad { background: transparent; color: var(--bad); }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
+  .rows > * + * { border-top: 1px solid var(--line); }
+  .label { display: block; font-size: 0.9rem; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+  .tnum { font-variant-numeric: tabular-nums; }
+  .hint { font-size: 0.93rem; color: var(--muted); }
+}
