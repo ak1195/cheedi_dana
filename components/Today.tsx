@@ -1,16 +1,35 @@
 "use client";
 import { useRef, useState } from "react";
 import { localDate, showDate } from "@/lib/calc";
-import { copyBake, sortBakes, useStore } from "@/lib/store";
+import { copyBake, saveSettings, sortBakes, unsavedCount, useStore } from "@/lib/store";
 import { BakeRow } from "./BakeRow";
 import { goBack } from "./nav";
 import { Empty } from "./Recipes";
+import { useDownload } from "./useDownload";
 import { go, Head, Icon, IconButton, Section, swap } from "./ui";
 
 const RECENT = 10;
+const REMIND_AFTER = 5;
+
+function Reminder() {
+  const { settings } = useStore();
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState("");
+  const { download, label } = useDownload(setBusy, setMsg);
+  return (
+    <section className="card mb-6">
+      <h2>Save a copy of your bakes</h2>
+      <p role="status" className="hint mb-3 mt-1">{msg || (settings.lastBackup ? "You have added new recipes or bakes since your last download." : "Your recipes and bakes are only on this phone. Download them so you never lose them.")}</p>
+      <div className="flex gap-2">
+        <button className="btn btn-main flex-1" disabled={busy} onClick={() => void download()}>{label}</button>
+        <button className="btn" disabled={busy} onClick={() => void saveSettings({ remindedAt: Date.now() })}>Later</button>
+      </div>
+    </section>
+  );
+}
 
 export function Today() {
-  const { bakes, recipes } = useStore();
+  const { bakes, recipes, settings } = useStore();
   const sheet = useRef<HTMLDialogElement>(null);
   const now = new Date();
   const today = localDate(now), yesterday = localDate(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1));
@@ -20,6 +39,7 @@ export function Today() {
   return (
     <>
       <Head title="Cheedi Daana" action={<IconButton icon="settings" label="Settings" onClick={() => go("settings")} className="-mr-2" />} />
+      {unsavedCount({ bakes, recipes, settings }) >= REMIND_AFTER && <Reminder />}
       {!recipes.length && !bakes.length ? <Empty /> : (
         <div className="space-y-6 pb-16">
           {days.map((d) => {

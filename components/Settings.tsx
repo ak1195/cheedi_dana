@@ -3,7 +3,7 @@ import { useRef, useState, type ReactNode } from "react";
 import { cToF, fromGrams, fToC, localDate, num, showDate, toGrams, uid, UNITS } from "@/lib/calc";
 import { importBackup, master, put, remove, saveSettings, useStore } from "@/lib/store";
 import { KINDS, type Kind, type Method, type MethodPrep, type Param, type Unit } from "@/lib/types";
-import { buildExport } from "./exportFile";
+import { useDownload } from "./useDownload";
 import { KIND_LABEL } from "./FormulaEditor";
 import { goBack } from "./nav";
 import { Choice, DurationInput, Field, go, Head, Icon, IconButton, NumInput, Section, TempInput } from "./ui";
@@ -72,33 +72,7 @@ function Data() {
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
   const file = useRef<HTMLInputElement>(null);
-  const [ready, setReady] = useState<File | null>(null);
-  const save = async (f: File) => {
-    // Installed iPhone apps cannot reliably download, but their share sheet has Save to Files.
-    const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.userAgent.includes("Macintosh") && navigator.maxTouchPoints > 1);
-    if (ios && navigator.canShare?.({ files: [f] })) await navigator.share({ files: [f] });
-    else {
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(f); a.download = f.name; a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href), 60_000);
-    }
-    setReady(null);
-    void saveSettings({ lastBackup: Date.now() });
-    setMsg("Done. Keep the file somewhere safe.");
-  };
-  const backup = async () => {
-    setBusy(true); setMsg("Preparing your file…");
-    let f = ready;
-    try {
-      f ??= await buildExport();
-      await save(f);
-    } catch (e) {
-      const name = e instanceof DOMException ? e.name : "";
-      if (name === "NotAllowedError") { setReady(f); setMsg("Your file is ready. Tap Save file."); } // the tap expired while photos were packed
-      else { setReady(null); setMsg(name === "AbortError" ? "Download cancelled." : "The file could not be created. Try again."); }
-    }
-    setBusy(false);
-  };
+  const { download, label } = useDownload(setBusy, setMsg);
   const restore = async (f: File) => {
     setBusy(true); setMsg("Restoring…");
     try {
@@ -112,7 +86,7 @@ function Data() {
       <p className="hint mb-4">Save all your recipes, bakes, ratings, notes and photos as one file. You can open it to read, or use it to restore the app on any phone.</p>
         <p className="mb-3">{s.lastBackup ? `Last downloaded: ${showDate(localDate(new Date(s.lastBackup)), { day: "numeric", month: "long", year: "numeric" })}` : "Not downloaded yet. Your data is only on this phone."}</p>
         <div className="space-y-3">
-          <button className="btn btn-main w-full" disabled={busy} onClick={() => void backup()}>{ready ? "Save file" : "Download everything"}</button>
+          <button className="btn btn-main w-full" disabled={busy} onClick={() => void download()}>{label}</button>
           <button className="btn w-full" disabled={busy} onClick={() => file.current?.click()}>Restore from a file</button>
         </div>
         <input ref={file} type="file" accept=".html,.json,text/html,application/json" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void restore(f); }} />

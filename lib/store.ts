@@ -193,6 +193,12 @@ export function deleteBake(id: string) {
   }).catch(() => {});
 }
 
+/** Recipes and bakes added since the last download, or since the reminder was put off. */
+export function unsavedCount({ recipes, bakes, settings }: Pick<State, "recipes" | "bakes" | "settings">): number {
+  const since = Math.max(settings.lastBackup ?? 0, settings.remindedAt ?? 0);
+  return [...recipes, ...bakes].filter((x) => x.createdAt > since).length;
+}
+
 /** Newest first. */
 export const sortBakes = (b: Bake[]) => [...b].sort((x, y) => y.date.localeCompare(x.date) || y.createdAt - x.createdAt);
 
@@ -296,6 +302,7 @@ export async function importBackup(file: File): Promise<{ recipes: number; bakes
   const blobs: PhotoBlobs[] = data.blobs.map((b: { id: string; full: string; thumb: string }) => ({
     id: b.id, full: fromDataUrl(b.full), thumb: fromDataUrl(b.thumb),
   }));
+  const wasEmpty = !state.recipes.length && !state.bakes.length;
   await write([...TABLES, "blobs"], (s) => {
     for (const t of TABLES)
       for (const row of data[t] as { id: string; updatedAt?: number }[]) {
@@ -305,5 +312,7 @@ export async function importBackup(file: File): Promise<{ recipes: number; bakes
     blobs.forEach((b) => s("blobs").put(b));
   });
   await load();
+  // On a fresh phone the file itself is the latest download, so do not ask for another straight away.
+  if (wasEmpty && typeof data.exportedAt === "number") await saveSettings({ lastBackup: data.exportedAt });
   return { recipes: data.recipes.length, bakes: data.bakes.length };
 }

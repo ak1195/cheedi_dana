@@ -109,4 +109,5 @@ export type Settings = {
   temp: "C" | "F";
   length: "cm" | "in";
   lastBackup: number | null;
+  remindedAt: number | null; // when the download reminder was last put off
 };

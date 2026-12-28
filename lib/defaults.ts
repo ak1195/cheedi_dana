@@ -1,7 +1,7 @@
 import { applyMethod, uid } from "./calc.ts";
 import type { Formula, Method, Param, Settings } from "./types.ts";
 
-export const SETTINGS: Settings = { id: "settings", weight: "g", cups: false, temp: "C", length: "cm", lastBackup: null };
+export const SETTINGS: Settings = { id: "settings", weight: "g", cups: false, temp: "C", length: "cm", lastBackup: null, remindedAt: null };
 
 export const METHODS: Method[] = [
   { id: "straight", name: "Straight dough", description: "Everything mixed at once.", order: 0, preps: [] },
